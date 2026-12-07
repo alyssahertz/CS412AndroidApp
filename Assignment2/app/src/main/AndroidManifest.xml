@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <permission
+        android:name="com.example.assignment2.MSE412"
+        android:protectionLevel="dangerous" />
+    <uses-permission android:name="com.example.assignment2.MSE412" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE">
     </uses-permission>
@@ -31,12 +35,12 @@
         <activity
             android:name=".SecondActivity"
             android:exported="true"
+            android:permission="com.example.assignment2.MSE412"
             android:theme="@style/Theme.Assignment2"
             android:windowSoftInputMode="adjustResize"
             android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="com.example.assignment2.SECOND_ACTIVITY" />
-
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

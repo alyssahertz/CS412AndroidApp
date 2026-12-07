@@ -1,10 +1,12 @@
 package com.example.assignment2
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +42,41 @@ class MainActivity : ComponentActivity() {
 
     private val myBroadcastReceiver = MyBroadcastReceiver()
 
+    private val customPermission = "com.example.assignment2.MSE412"
+
+    private var pendingSecondActivityIntent: Intent? = null
+
+    private val requestPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            if (isGranted) {
+                pendingSecondActivityIntent?.let {
+                    startActivity(it)
+                }
+            } else {
+                android.widget.Toast.makeText(
+                    this,
+                    "Permission Needed to open SecondActivity.",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            pendingSecondActivityIntent = null
+        }
+
+    private fun openSecondActivity(intent: Intent) {
+        if (ContextCompat.checkSelfPermission(
+            this,
+            customPermission
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            startActivity(intent)
+        } else {
+            pendingSecondActivityIntent = intent
+            requestPermissionLauncher.launch(customPermission)
+        }
+    }
+
     private val serviceConnection = object : android.content.ServiceConnection {
         override fun onServiceConnected(
             name: android.content.ComponentName?,
@@ -72,7 +109,8 @@ class MainActivity : ComponentActivity() {
                         grade = grade,
                         serviceConnection = serviceConnection,
                         isBound = isBound,
-                        onUnbind = { isBound = false }
+                        onUnbind = { isBound = false },
+                        onOpenSecondActivity = { intent -> openSecondActivity(intent) }
                     )
                 }
             }
@@ -99,7 +137,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Index(modifier: Modifier = Modifier, grade:String, serviceConnection: android.content.ServiceConnection, isBound: Boolean, onUnbind: () -> Unit) {
+fun Index(modifier: Modifier = Modifier, grade:String, serviceConnection: android.content.ServiceConnection, isBound: Boolean, onUnbind: () -> Unit, onOpenSecondActivity: (Intent) -> Unit) {
     val context = LocalContext.current
 
     Surface(color = Color.Black) {
@@ -124,7 +162,7 @@ fun Index(modifier: Modifier = Modifier, grade:String, serviceConnection: androi
                 Button(
                     onClick = {
                         val intent = Intent(context, SecondActivity::class.java)
-                        context.startActivity(intent)
+                        onOpenSecondActivity(intent)
                     },
                     modifier = Modifier.width(340.dp)
                 )
@@ -137,7 +175,7 @@ fun Index(modifier: Modifier = Modifier, grade:String, serviceConnection: androi
                 Button(
                     onClick = {
                         val intent = Intent("com.example.assignment2.SECOND_ACTIVITY")
-                        context.startActivity(intent)
+                        onOpenSecondActivity(intent)
                     },
                     modifier = Modifier.width(340.dp)
                 )
@@ -238,21 +276,21 @@ fun Index(modifier: Modifier = Modifier, grade:String, serviceConnection: androi
 @Preview(showBackground = true)
 @Composable
 fun Assignment2Index() {
-    Assignment2Theme {
-        Index(
-            grade = "",
-            isBound = false,
-            onUnbind = {},
-            serviceConnection = object : android.content.ServiceConnection {
-                override fun onServiceConnected(
-                    name: android.content.ComponentName?,
-                    service: android.os.IBinder?
-                ) {}
-
-                override fun onServiceDisconnected(
-                    name: android.content.ComponentName?
-                ) {}
-            }
-        )
-    }
+//    Assignment2Theme {
+//        Index(
+//            grade = "",
+//            isBound = false,
+//            onUnbind = {},
+//            serviceConnection = object : android.content.ServiceConnection {
+//                override fun onServiceConnected(
+//                    name: android.content.ComponentName?,
+//                    service: android.os.IBinder?
+//                ) {}
+//
+//                override fun onServiceDisconnected(
+//                    name: android.content.ComponentName?
+//                ) {}
+//            }
+//        )
+//    }
 }
